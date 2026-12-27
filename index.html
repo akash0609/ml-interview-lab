@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML & Data Science Interview Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                500: '#6366f1',
+                600: '#4f46e5',
+                700: '#4338ca',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-card { break-inside: avoid; border: 1px solid #d1d5db !important; box-shadow: none !important; margin-bottom: 16px; }
+      .answer-panel { display: block !important; }
+    }
+    .teaching-mode .card-text { font-size: 1.25rem; line-height: 1.75; }
+    .teaching-mode .card-title { font-size: 1.5rem; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <header class="no-print sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm font-bold">ML</span>
+          ML & Data Science Interview Lab
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Plain-English interview prep & classroom teaching hub</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="teachingToggle" onclick="toggleTeachingMode()" class="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2">
+          <span id="teachingDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          Teaching Mode
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Print Worksheet</button>
+        <button onclick="toggleTheme()" id="themeBtn" class="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div id="errorBanner" class="hidden mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm"></div>
+
+    <section class="no-print mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Overall Mastery</span>
+          <span id="progressText" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0 / 5 Mastered (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Progress is saved automatically in your browser.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-center">
+        <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Needs Review</span>
+        <span id="reviewCount" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</span>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-center">
+        <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Missed / Weak</span>
+        <span id="missedCount" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">0</span>
+      </div>
+    </section>
+
+    <section class="no-print mb-6 flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
+      <div id="topicFilters" class="flex flex-wrap gap-2"></div>
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        <input id="searchInput" type="text" placeholder="Search questions or analogies..." oninput="renderCards()" class="flex-1 lg:w-64 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="statusFilter" onchange="renderCards()" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">All Statuses</option>
+          <option value="unseen">Unseen</option>
+          <option value="mastered">Mastered</option>
+          <option value="review">Needs Review</option>
+          <option value="missed">Missed</option>
+        </select>
+        <button onclick="resetProgress()" class="px-3 py-2 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">Reset</button>
+      </div>
+    </section>
+
+    <section id="teachingBar" class="hidden no-print mb-6 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">Teaching Mode Active</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">Shortcuts: <strong>&larr; / &rarr;</strong> to navigate, <strong>Space</strong> to reveal/hide answer</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="stepCard(-1)" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100">&larr; Prev</button>
+        <span id="stepperCount" class="text-sm font-semibold">1 / 5</span>
+        <button onclick="stepCard(1)" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100">Next &rarr;</button>
+      </div>
+    </section>
+
+    <section id="cardsContainer" class="space-y-6">
+      <p class="text-sm text-slate-500">Loading questions... (If this stays visible, check that JavaScript is enabled in your browser.)</p>
+    </section>
+
+    <div id="emptyState" class="hidden text-center py-16 text-slate-500 dark:text-slate-400">
+      <p class="text-lg font-medium">No matching questions found.</p>
+      <p class="text-sm mt-1">Try clearing your search or switching topic filters.</p>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener("error", function (e) {
+      var banner = document.getElementById("errorBanner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.textContent = "Error loading quiz: " + (e.message || "Unknown error");
+      }
+    });
+
+    const QUESTIONS = [
+      {
+        id: "q1",
+        topic: "Model Evaluation",
+        difficulty: "Core",
+        title: "Why 99.8% Accuracy Can Be Misleading",
+        question: "Suppose out of every 1,000 credit card transactions, only 2 are fraud and 998 are normal. A coworker builds a model that is '99.8% accurate' and wants to launch it. Why is that number misleading?",
+        answer: "Check how many actual frauds it caught (Recall) and how many false alarms it triggered (Precision), not overall accuracy.",
+        analogy: "If you build a 'broken' fraud detector that simply says 'Not fraud!' for every single transaction, it will be right 998 out of 1,000 times—99.8% accurate—even though it caught zero fraud.",
+        whyItMatters: "In rare-event problems like fraud, defaults, or medical screening, accuracy hides failure. Recall tells you how many real frauds you caught, while Precision tells you how often a flagged alert is actually fraud instead of blocking an innocent customer's card."
+      },
+      {
+        id: "q2",
+        topic: "A/B Testing",
+        difficulty: "Core",
+        title: "Sample Ratio Mismatch (52% vs 48% Split)",
+        question: "You want to test a new AI agent against your current system by splitting customers 50% / 50%. When you check the data, the split is actually 52% / 48%. Why is that a problem?",
+        answer: "Something is broken in how customers are being assigned or logged. Stop and fix the bug before trusting any metric lifts.",
+        analogy: "Imagine flipping a fair coin 10,000 times. You should get very close to 5,000 heads and 5,000 tails. If you get 5,200 heads and 4,800 tails, the coin is probably rigged.",
+        whyItMatters: "If the new version is slower and crashes for some users before their visit gets recorded, those unhappy users quietly disappear from the data. That makes the new version look artificially better than it really is."
+      },
+      {
+        id: "q3",
+        topic: "Core ML",
+        difficulty: "Core",
+        title: "L1 (Lasso) vs. L2 (Ridge) Regularization",
+        question: "When a model has too many inputs (features), it can get confused by noise. How do the two most common simplification rules—L1 (Lasso) and L2 (Ridge)—differ?",
+        answer: "L1 can completely delete useless features (set their importance to zero). L2 just shrinks every feature's importance without deleting any.",
+        analogy: "Think of packing a suitcase: L1 (Lasso) says, 'If you don't really need an item, throw it out completely.' L2 (Ridge) says, 'Keep everything, just fold it smaller and share the space.'",
+        whyItMatters: "Use L1 when you want a smaller, easier-to-explain list of features. Use L2 when multiple features carry similar, useful information and you want to distribute weight evenly for better stability."
+      },
+      {
+        id: "q4",
+        topic: "Statistics",
+        difficulty: "Core",
+        title: "What a p-value of 0.03 Actually Means",
+        question: "In statistics, a test gives you a p-value of 0.03 (3%). People often mistakenly say, 'That means there's a 97% chance our new idea works.' Why is that wrong?",
+        answer: "A p-value only tells you how surprising your results are assuming your new idea actually does nothing.",
+        analogy: "Think of a coin you suspect might be rigged. First, assume it is a normal, fair coin. A p-value of 3% means: 'If this really were a normal coin, seeing this many heads by pure luck would only happen 3% of the time.'",
+        whyItMatters: "It does not prove the percentage chance your idea works—it just tells you the result looks too unlikely to be pure luck. Also, with massive sample sizes, even a tiny, meaningless business lift can produce a small p-value."
+      },
+      {
+        id: "q5",
+        topic: "Applied ML",
+        difficulty: "Core",
+        title: "Covariate Shift vs. Concept Drift",
+        question: "You launch a model that works great today, but six months later it starts making bad predictions even though your code didn't break. What are the two main reasons why?",
+        answer: "Covariate shift means the type of customers coming in changed. Concept drift means the rules of human behavior changed.",
+        analogy: "Predicting who buys umbrellas: Covariate shift is opening a store in a rainy city after training in a sunny city (rain still drives sales the same way). Concept drift is people suddenly stopping buying umbrellas on rainy days because everyone switched to waterproof hoodies.",
+        whyItMatters: "Blindly retraining without diagnosing the cause wastes time. Covariate shift can be spotted early by checking incoming feature distributions; concept drift usually requires waiting for fresh real-world outcomes or updating features."
+      }
+    ];
+
+    const STORAGE_KEY = "ml_lab_progress_v1";
+    let progress = {};
+    try {
+      progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (e) {
+      progress = {};
+    }
+
+    let activeTopic = "All";
+    let revealedSet = new Set();
+    let teachingMode = false;
+    let currentIndex = 0;
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      updateDashboard();
+    }
+
+    function setStatus(id, status) {
+      progress[id] = progress[id] === status ? null : status;
+      saveProgress();
+      renderCards();
+    }
+
+    function resetProgress() {
+      if (!confirm("Clear all saved mastery progress?")) return;
+      progress = {};
+      saveProgress();
+      renderCards();
+    }
+
+    function toggleReveal(id) {
+      if (revealedSet.has(id)) revealedSet.delete(id);
+      else revealedSet.add(id);
+      renderCards();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = isDark ? "Light Mode" : "Dark Mode";
+    }
+
+    function toggleTeachingMode() {
+      teachingMode = !teachingMode;
+      document.body.classList.toggle("teaching-mode", teachingMode);
+      document.getElementById("teachingBar").classList.toggle("hidden", !teachingMode);
+      document.getElementById("teachingDot").className = teachingMode
+        ? "w-2.5 h-2.5 rounded-full bg-indigo-600"
+        : "w-2.5 h-2.5 rounded-full bg-slate-400";
+      currentIndex = 0;
+      renderCards();
+    }
+
+    function getFilteredQuestions() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      return QUESTIONS.filter(q => {
+        const matchesTopic = activeTopic === "All" || q.topic === activeTopic;
+        const st = progress[q.id] || "unseen";
+        const matchesStatus = statusFilter === "all" || st === statusFilter;
+        const matchesSearch = !query ||
+          q.title.toLowerCase().includes(query) ||
+          q.question.toLowerCase().includes(query) ||
+          q.analogy.toLowerCase().includes(query) ||
+          q.topic.toLowerCase().includes(query);
+        return matchesTopic && matchesStatus && matchesSearch;
+      });
+    }
+
+    function stepCard(delta) {
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      currentIndex = (currentIndex + delta + list.length) % list.length;
+      renderCards();
+    }
+
+    function renderTopicFilters() {
+      const topics = ["All", ...new Set(QUESTIONS.map(q => q.topic))];
+      const container = document.getElementById("topicFilters");
+      container.innerHTML = "";
+      topics.forEach(t => {
+        const btn = document.createElement("button");
+        const active = t === activeTopic;
+        btn.textContent = t;
+        btn.className = "px-3 py-1.5 text-sm font-medium rounded-full transition " + (
+          active
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+        );
+        btn.onclick = () => {
+          activeTopic = t;
+          currentIndex = 0;
+          renderTopicFilters();
+          renderCards();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function updateDashboard() {
+      const total = QUESTIONS.length;
+      const mastered = QUESTIONS.filter(q => progress[q.id] === "mastered").length;
+      const review = QUESTIONS.filter(q => progress[q.id] === "review").length;
+      const missed = QUESTIONS.filter(q => progress[q.id] === "missed").length;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById("progressText").textContent = mastered + " / " + total + " Mastered (" + pct + "%)";
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("reviewCount").textContent = review;
+      document.getElementById("missedCount").textContent = missed;
+    }
+
+    function renderCards() {
+      const list = getFilteredQuestions();
+      const container = document.getElementById("cardsContainer");
+      const empty = document.getElementById("emptyState");
+
+      if (!list.length) {
+        container.innerHTML = "";
+        empty.classList.remove("hidden");
+        document.getElementById("stepperCount").textContent = "0 / 0";
+        return;
+      }
+
+      empty.classList.add("hidden");
+      if (currentIndex >= list.length) currentIndex = 0;
+      const visible = teachingMode ? [list[currentIndex]] : list;
+      document.getElementById("stepperCount").textContent = (currentIndex + 1) + " / " + list.length;
+
+      container.innerHTML = visible.map(q => {
+        const isRevealed = revealedSet.has(q.id);
+        const st = progress[q.id] || null;
+        return `
+          <article class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">${q.topic}</span>
+                  <span class="text-xs text-slate-400 font-medium">${q.difficulty}</span>
+                </div>
+                ${st ? `<span class="no-print text-xs font-semibold uppercase tracking-wide ${st === 'mastered' ? 'text-emerald-600' : st === 'review' ? 'text-amber-600' : 'text-rose-600'}">${st}</span>` : ''}
+              </div>
+              <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white mb-2">${q.title}</h2>
+              <p class="card-text text-slate-700 dark:text-slate-300 leading-relaxed mb-5">${q.question}</p>
+              <div class="no-print flex flex-wrap items-center justify-between gap-3">
+                <button onclick="toggleReveal('${q.id}')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                  ${isRevealed ? "Hide Answer" : "Reveal Answer & Analogy"}
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setStatus('${q.id}', 'mastered')" class="px-3 py-1.5 text-xs font-medium rounded-lg border transition ${st === 'mastered' ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-700'}">Mastered</button>
+                  <button onclick="setStatus('${q.id}', 'review')" class="px-3 py-1.5 text-xs font-medium rounded-lg border transition ${st === 'review' ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-300 dark:border-slate-700'}">Review</button>
+                  <button onclick="setStatus('${q.id}', 'missed')" class="px-3 py-1.5 text-xs font-medium rounded-lg border transition ${st === 'missed' ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-700'}">Missed</button>
+                </div>
+              </div>
+            </div>
+            <div class="answer-panel ${isRevealed ? '' : 'hidden'} border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-6 space-y-4">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Simple Answer</h3>
+                <p class="card-text text-slate-900 dark:text-slate-100 font-medium">${q.answer}</p>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">Everyday Analogy</h3>
+                <p class="card-text text-slate-700 dark:text-slate-300">${q.analogy}</p>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">Why It Matters in Practice</h3>
+                <p class="card-text text-slate-700 dark:text-slate-300">${q.whyItMatters}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!teachingMode) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      if (e.key === "ArrowRight") stepCard(1);
+      if (e.key === "ArrowLeft") stepCard(-1);
+      if (e.key === " ") {
+        e.preventDefault();
+        toggleReveal(list[currentIndex].id);
+      }
+    });
+
+    renderTopicFilters();
+    updateDashboard();
+    renderCards();
+  </script>
+</body>
+</html>
